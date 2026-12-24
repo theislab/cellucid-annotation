@@ -28,6 +28,7 @@ Cellucid is split by responsibility:
 | `cellucid-r` | R package writing the same Cellucid-ready AnnData from R | are changing `cellucid_prepare()` |
 | `cellucid-annotation` (this repo) | Reference annotation layout | are changing a schema, the validator, or the workflow |
 | `cellucid-datasets` | The published demo catalog | are correcting a published generation or its catalog entry |
+| `cellucid-library` | Gene sets, networks, ligand and receptor pairs, cell type models, gene names and positions, orthologs | are adding or correcting reference data |
 | `cellucid-demo-custom-datasets` | Worked example of publishing your own datasets | are changing that guide or its synthetic examples |
 
 The annotation contract has two implementations that have to agree: the

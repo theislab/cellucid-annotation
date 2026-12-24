@@ -254,6 +254,7 @@ class ExactContractTests(unittest.TestCase):
             "https://github.com/theislab/cellucid-python",
             "https://github.com/theislab/cellucid-r",
             "https://github.com/theislab/cellucid-datasets",
+            "https://github.com/theislab/cellucid-library",
             "https://github.com/theislab/cellucid-demo-custom-datasets",
         ):
             self.assertIn(url, readme)

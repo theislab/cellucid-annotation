@@ -104,8 +104,8 @@ leading suggestion's net votes (`up - down`), and reports
 
 - **Pending**: no one voted yet, or fewer unique voters than the field's
   `minAnnotators`
-- **Consensus**: the leader is not tied and its confidence meets or exceeds the
-  field's `threshold`
+- **Consensus**: the leader is not tied, someone upvoted it, and its confidence
+  meets or exceeds the field's `threshold`
 - **Disputed**: every other result, including a tie
 
 Suggestions are ranked by net votes, then by upvotes: a tie is equal net votes
@@ -436,14 +436,12 @@ together with `scripts/validate_user_files.py`, and commit it.
 
 ## Citation
 
-<!-- BEGIN cellucid-citation (generated from CITATION.cff in theislab/cellucid; do not edit) source-sha256=763df407bd03460165ac0110d8abcf61a45268dd79420297ae5ad9263dc0ab13 body-sha256=5186fc40b9eddfb904fab52bee5362bf27a8d6c3713f9b67b1defa1c68c54d3f -->
-> **Placeholder citation.** The Cellucid preprint is in preparation for bioRxiv and has no DOI yet; the reference below is a placeholder and will be replaced when the preprint is published.
+<!-- BEGIN cellucid-citation (generated from CITATION.cff in theislab/cellucid; do not edit) source-sha256=4b12f9517a20c0e915bcfc2de6ea086f219d50316be1689c96bc0b8fffecf3ca body-sha256=e721926c2b021b04737611b6e36022204b765785262b709625d933ffaeb8d42c -->
+If you use Cellucid, please cite it with the version you used:
 
-If you use Cellucid, please cite:
+Inecik, K. *Cellucid*, version x.y.z. https://www.cellucid.com
 
-Inecik, K. PLACEHOLDER: Cellucid preprint, title to be announced (forthcoming on bioRxiv). *bioRxiv* (in preparation).
-
-BibTeX and other formats: [Citing Cellucid](https://docs.cellucid.com/en/latest/citing.html).
+**Cite** at the foot of the web app and `citation("cellucid")` in R give it with your version. BibTeX and other formats: [Citing Cellucid](https://docs.cellucid.com/en/latest/citing.html).
 <!-- END cellucid-citation -->
 
 ## Documentation and ecosystem
@@ -454,4 +452,5 @@ BibTeX and other formats: [Citing Cellucid](https://docs.cellucid.com/en/latest/
 - [Python package](https://github.com/theislab/cellucid-python)
 - [R package](https://github.com/theislab/cellucid-r)
 - [Official public demo datasets](https://github.com/theislab/cellucid-datasets)
+- [Gene sets, networks, cell type models and gene names](https://github.com/theislab/cellucid-library)
 - [Custom dataset repository examples](https://github.com/theislab/cellucid-demo-custom-datasets)

@@ -63,8 +63,6 @@ class CitationContractTests(unittest.TestCase):
             "the README citation region was edited by hand; edit "
             "theislab/cellucid/CITATION.cff and run the citation sync script",
         )
-        placeholder = re.search(r"(?m)^  doi:", block) is None
-        self.assertEqual("**Placeholder citation.**" in body, placeholder)
 
 
 if __name__ == "__main__":
