@@ -57,8 +57,8 @@ The three schemas declare these identities:
 These `$id` values are **identifiers, not links**: nothing fetches them, and
 they are not required to resolve. They deliberately use the bare apex
 `cellucid.com`, while every URL meant to be opened in a browser — the
-[live application](https://www.cellucid.com) included — uses the canonical
-`www.cellucid.com` host. A genuine contract change gets a new versioned
+[live application](https://app.cellucid.com) included — uses the canonical
+`app.cellucid.com` host. A genuine contract change gets a new versioned
 identity (the next `-vN`).
 
 Cellucid and the validator identify the schemas by their **content**: a
@@ -447,7 +447,7 @@ Inecik, K. *Cellucid*, version x.y.z. https://www.cellucid.com
 ## Documentation and ecosystem
 
 - [Community annotation guide](https://docs.cellucid.com/en/latest/user_guide/web_app/j_community_annotation/index.html)
-- [Live Cellucid application](https://www.cellucid.com)
+- [Live Cellucid application](https://app.cellucid.com)
 - [Web viewer source](https://github.com/theislab/cellucid)
 - [Python package](https://github.com/theislab/cellucid-python)
 - [R package](https://github.com/theislab/cellucid-r)
