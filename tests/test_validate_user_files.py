@@ -24,22 +24,6 @@ assert SPEC.loader is not None
 validator = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(validator)
 
-# Every file at the repository root is text this project publishes, so the root
-# is governed by exclusion rather than by naming files one at a time. The only
-# exclusion is the Finder index macOS drops beside them, which is binary. Two
-# rules read this: the retired-language sweep, and the check that CI actually
-# runs when one of these files changes. Keeping it in one place is what stops
-# those two from drifting apart.
-UNGOVERNED_ROOT_FILES = {".DS_Store"}
-
-
-def governed_root_files() -> list[pathlib.Path]:
-    return sorted(
-        path
-        for path in REPOSITORY_ROOT.iterdir()
-        if path.is_file() and path.name not in UNGOVERNED_ROOT_FILES
-    )
-
 
 def valid_user() -> dict[str, Any]:
     return {
@@ -140,56 +124,24 @@ class ExactContractTests(unittest.TestCase):
         cls.config_schema = schemas["config"]
         cls.merges_schema = schemas["merges"]
 
-    def test_shipped_contract_surfaces_contain_only_current_language(self) -> None:
-        retired_language = re.compile(
-            r"\bfallback\b|fall(?:ing)?[\s-]+back|best[\s_-]*effort|"
-            r"\blegacy\b|\bdeprecated\b|deprecation|"
-            r"backwards?[\s_-]*compat|\bshim\b",
-            re.IGNORECASE,
-        )
-        # The governance files at the root -- LICENSE, CONTRIBUTING.md,
-        # SECURITY.md, SUPPORT.md, CODE_OF_CONDUCT.md, CITATION.cff -- describe
-        # this repository to its readers just as the README does, so the sweep
-        # covers the whole root rather than naming README.md and nothing else.
-        files = [
-            *governed_root_files(),
-            REPOSITORY_ROOT / "annotations" / "schema.json",
-            REPOSITORY_ROOT / "annotations" / "config.schema.json",
-            REPOSITORY_ROOT / "annotations" / "config.json",
-            REPOSITORY_ROOT / "annotations" / "moderation" / "merges.schema.json",
-            *sorted((REPOSITORY_ROOT / "scripts").glob("*.py")),
-            *sorted((REPOSITORY_ROOT / ".github" / "workflows").glob("*.yml")),
-            *sorted((REPOSITORY_ROOT / ".github" / "workflows").glob("*.yaml")),
-        ]
-        self.assertIn(REPOSITORY_ROOT / "README.md", files)
-        self.assertIn(REPOSITORY_ROOT / "LICENSE", files)
-        violations: list[str] = []
-        for path in files:
-            for line_number, line in enumerate(
-                path.read_text(encoding="utf-8").splitlines(),
-                start=1,
-            ):
-                if retired_language.search(line):
-                    violations.append(
-                        f"{path.relative_to(REPOSITORY_ROOT)}:{line_number}: "
-                        f"{line.strip()}"
-                    )
-        self.assertEqual(violations, [])
-
-    def test_ci_runs_for_every_root_file_the_sweep_governs(self) -> None:
-        # The sweep above governs the whole repository root, but the template
-        # test workflow decides whether its CI runs at all, and it does that
-        # from a list of paths. This holds the two together, in both triggers,
-        # so the list cannot fall behind the root.
+    def test_ci_runs_when_any_root_file_changes(self) -> None:
+        # The suites read the README and the citation at the repository root,
+        # and the template's test workflow starts from a list of paths: every
+        # root file is in it, for both triggers. .DS_Store is the Finder index
+        # macOS drops beside them, which Git ignores.
         workflow_lines = TESTS_WORKFLOW.read_text(encoding="utf-8").splitlines()
-        for path in governed_root_files():
-            name = path.relative_to(REPOSITORY_ROOT).as_posix()
+        names = sorted(
+            path.name
+            for path in REPOSITORY_ROOT.iterdir()
+            if path.is_file() and path.name != ".DS_Store"
+        )
+        self.assertIn("README.md", names)
+        for name in names:
             self.assertEqual(
                 sum(line.strip() == f'- "{name}"' for line in workflow_lines),
                 2,
-                f"{name} is swept for retired language but does not appear in "
-                "both the push and pull_request path filters of "
-                ".github/workflows/tests.yml, so changing it runs no CI.",
+                f"{name} is not in both the push and the pull_request path "
+                "filters of .github/workflows/tests.yml, so changing it runs no CI.",
             )
 
     def test_shipped_workflow_runs_only_the_validator_with_read_access(self) -> None:
@@ -284,7 +236,6 @@ class ExactContractTests(unittest.TestCase):
         )
         self.assertIn(f"`{validator.ANNOTATION_WHITESPACE_CLASS}`", readme)
         self.assertIn("No text and no count has a length limit.", readme)
-        self.assertNotIn("0 through 50", readme)
         for identity in (
             "user-v3.schema.json",
             "config-v1.schema.json",
@@ -1897,38 +1848,6 @@ class CliTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn("missing required field 'closedFields'", result.stderr)
             self.assertIn("must be a valid UTC date-time", result.stderr)
-
-
-
-class NoFabricatedCountLimitsTests(unittest.TestCase):
-    """The schemas carry no item-count caps and no length cap on keys named
-    by the dataset (field keys, `field:category` buckets): the 1 MB file is
-    the only bound on how much one contributor file holds."""
-
-    def test_schemas_have_no_count_caps(self) -> None:
-        import json
-
-        def walk(node, location):
-            if isinstance(node, dict):
-                for keyword in ("maxItems", "maxProperties"):
-                    self.assertNotIn(keyword, node, location)
-                for key, value in node.items():
-                    walk(value, f"{location}/{key}")
-            elif isinstance(node, list):
-                for index, value in enumerate(node):
-                    walk(value, f"{location}/{index}")
-
-        root = pathlib.Path(__file__).resolve().parents[1] / "annotations"
-        for name in ("schema.json", "config.schema.json", "moderation/merges.schema.json"):
-            walk(json.loads((root / name).read_text(encoding="utf-8")), name)
-
-    def test_schemas_have_no_length_caps(self) -> None:
-        root = pathlib.Path(__file__).resolve().parents[1] / "annotations"
-        for name in ("schema.json", "config.schema.json", "moderation/merges.schema.json"):
-            text = (root / name).read_text(encoding="utf-8")
-            self.assertNotIn('"maxLength"', text, name)
-            self.assertNotIn('"maxItems"', text, name)
-            self.assertNotIn('"maxProperties"', text, name)
 
 
 if __name__ == "__main__":

@@ -376,15 +376,6 @@ personal access token into the repository.
 
 ## FAQ / troubleshooting
 
-### “Why is there no `annotations/consensus/merged.json`?”
-
-This template does not commit a merged consensus artifact. Instead:
-
-- Cellucid pulls the raw per-user files (`annotations/users/*.json`) and optional merges file (`annotations/moderation/merges.json`)
-- Cellucid compiles the merged view locally in the browser on Pull
-- You can download a compiled `cellucid-consensus.json` snapshot from the
-  sidebar when needed
-
 ### “Why did Pull download lots of files the first time?”
 
 The first Pull has to populate the local raw-file cache.
